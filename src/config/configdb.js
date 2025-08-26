@@ -1,18 +1,16 @@
-const { Sequelize } = require('sequelize');
+require('dotenv').config(); // Load environment variables from .env file
+const mongoose = require('mongoose');
 
-// Option 3: Passing parameters separately (other dialects)
-const sequelize = new Sequelize('node_fulltask', 'root', '1234', {
-  host: 'localhost',
-  dialect: 'mysql',
-  logging: false,
-});
-
-let connectDB = async () => {
+const connectDB = async () => {
   try {
-    await sequelize.authenticate();
-    console.log('Connection has been established successfully.');
+    await mongoose.connect(process.env.MONGODB_URI, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+    });
+    console.log('MongoDB connected');
   } catch (error) {
-    console.error('Unable to connect to the database:', error);
+    console.error('MongoDB connection error:', error);
+    process.exit(1);
   }
 };
 

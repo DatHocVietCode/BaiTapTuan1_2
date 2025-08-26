@@ -9,7 +9,6 @@ let initWebRoutes = (app) => {
     });
 
     // Define routes
-    router.get('/home', homeController.getHomePage);
     router.get('/about', homeController.getAboutPage);
     router.get('/crud', homeController.getCRUD);
     router.post('/post-crud', homeController.postCRUD);

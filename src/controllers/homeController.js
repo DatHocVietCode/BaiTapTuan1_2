@@ -1,19 +1,5 @@
-const db = require("../models");
 const CRUDService = require("../services/CRUDService");
 
-const getHomePage = async (req, res) => {
-    try {
-        let users = await db.User.findAll();
-        console.log("-----------------------------");
-        console.log(users);
-        console.log("-----------------------------");
-        
-        return res.render("homepage.ejs", { data: JSON.stringify(users) });
-    } catch (error) {
-        console.error("Error fetching users:", error);
-        return res.status(500).send("Internal Server Error");
-    }
-};
 
 const getAboutPage = (req, res) => {
     return res.render("test/about.ejs");
@@ -51,6 +37,7 @@ const getEditCRUD = async (req, res) => {
 
 const putCRUD = async (req, res) => {
     let data = req.body;
+    console.log(data);
     try {
         let allUsers = await CRUDService.updateUser(data);
         return res.render("users/findAllUser.ejs", { datalist: allUsers });
@@ -76,7 +63,6 @@ const deleteCRUD = async (req, res) => {
 };
 
 module.exports = {
-    getHomePage,
     getAboutPage,
     getCRUD,
     getFindAllCrud,

@@ -1,12 +1,12 @@
 
 const bcrypt = require('bcrypt');
-const db = require('../models/index.js');
+const User = require('../models/user');
 
 const salt = bcrypt.genSaltSync(10);
 const createNewUser = async (data) => {
     try {
         let hashPasswordFromBcrypt = await hashUserPassword(data.password);
-        await db.User.create({
+        await User.create({
             email: data.email,
             password: hashPasswordFromBcrypt,
             firstName: data.firstName,
@@ -33,9 +33,7 @@ const hashUserPassword = (password) => {
 const getAllUsers = async () => {
     return new Promise(async (resolve, reject) => {
         try {
-            let users = await db.User.findAll({
-                raw: true,
-            });
+            let users = await User.find ({}).lean();
             resolve(users);
         } catch (error) {
             reject(error);
@@ -45,10 +43,7 @@ const getAllUsers = async () => {
 const getUserInfoById = (userId) => {
     return new Promise(async (resolve, reject) => {
         try {
-            let user = await db.User.findOne({
-                where: { id: userId },
-                raw: true,
-            });
+            let user = await User.findOne({ _id: userId }).lean();
             resolve(user);
         } catch (error) {
             reject(error);
@@ -56,47 +51,35 @@ const getUserInfoById = (userId) => {
     });
 };
 
-const updateUser = (data) => {
-    return new Promise(async (resolve, reject) => {
-        try {
-            let user = await db.User.findOne({
-                where: { id: data.id },
-            });
-            if (user) {
-                user.firstName = data.firstName;
-                user.lastName = data.lastName;
-                user.address = data.address;
-                await user.save();
-                let allUsers = await db.User.findAll({
-                    raw: true,
-                });
-                resolve(allUsers);
-            } else {
-                reject(new Error('User not found'));
-            }
-        } catch (error) {
-            reject(error);
+const updateUser = async (data) => {
+    let userId = data.id;
+    console.log("User mongodb: ", await User.findById(userId));
+    let user = await User.findById(userId).lean();
+    console.log("User: ", user);
+    if (!user) throw new Error('User not found');
+
+    await User.updateOne(
+        { _id: userId },
+        {
+            firstName: data.firstName,
+            lastName: data.lastName,
+            address: data.address,
         }
-    });
+    );
+
+    let allUsers = await User.find({}).lean();
+    return allUsers; // resolved tự động
 };
 
-const deleteUser = (userId) => {
-    return new Promise(async (resolve, reject) => {
-        try {
-            let user = await db.User.findOne({
-                where: { id: userId },
-            });
-            if (user) {
-                await user.destroy();
-                resolve('User deleted successfully');
-            } else {
-                reject(new Error('User not found'));
-            }
-        } catch (error) {
-            reject(error);
-        }
-    });
+
+const deleteUser = async (userId) => {
+    const result = await User.findByIdAndDelete(userId);
+    if (!result) {
+        throw new Error('User not found');
+    }
+    return 'User deleted successfully';
 };
+
 
 module.exports = {
     createNewUser,
